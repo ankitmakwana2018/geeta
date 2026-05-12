@@ -1,0 +1,16 @@
+{
+  "name": "Mantra Moment",
+  "short_name": "Mantra",
+  "description": "A peaceful spiritual app delivering daily Bhagavad Gita shlokas with meaning.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#F97316",
+  "icons": [
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

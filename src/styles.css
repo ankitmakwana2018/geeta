@@ -1,0 +1,144 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-serif: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-devanagari: "Noto Serif Devanagari", "Cormorant Garamond", serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-saffron: var(--saffron);
+  --color-gold: var(--gold);
+  --color-cream: var(--cream);
+  --color-sacred: var(--sacred);
+
+  --shadow-soft: 0 10px 30px -12px color-mix(in oklab, var(--saffron) 25%, transparent);
+  --shadow-glow: 0 0 60px -10px color-mix(in oklab, var(--gold) 40%, transparent);
+
+  --gradient-divine: linear-gradient(135deg, var(--saffron), var(--gold));
+  --gradient-dawn: linear-gradient(180deg, var(--cream), var(--background));
+  --gradient-sacred: linear-gradient(160deg, oklch(0.97 0.04 75), oklch(0.93 0.08 60));
+}
+
+:root {
+  --radius: 1rem;
+  --background: oklch(0.985 0.012 80);
+  --foreground: oklch(0.25 0.03 40);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.03 40);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.03 40);
+  --primary: oklch(0.68 0.17 50);
+  --primary-foreground: oklch(0.99 0.01 80);
+  --secondary: oklch(0.95 0.04 80);
+  --secondary-foreground: oklch(0.35 0.08 50);
+  --muted: oklch(0.95 0.025 80);
+  --muted-foreground: oklch(0.5 0.04 50);
+  --accent: oklch(0.82 0.15 80);
+  --accent-foreground: oklch(0.25 0.05 40);
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.9 0.03 75);
+  --input: oklch(0.92 0.03 75);
+  --ring: oklch(0.68 0.17 50);
+
+  --saffron: oklch(0.72 0.18 50);
+  --gold: oklch(0.82 0.15 85);
+  --cream: oklch(0.97 0.03 85);
+  --sacred: oklch(0.45 0.12 35);
+}
+
+.dark {
+  --background: oklch(0.18 0.02 40);
+  --foreground: oklch(0.95 0.03 80);
+  --card: oklch(0.23 0.03 40);
+  --card-foreground: oklch(0.95 0.03 80);
+  --popover: oklch(0.23 0.03 40);
+  --popover-foreground: oklch(0.95 0.03 80);
+  --primary: oklch(0.78 0.16 60);
+  --primary-foreground: oklch(0.2 0.03 40);
+  --secondary: oklch(0.28 0.04 50);
+  --secondary-foreground: oklch(0.95 0.03 80);
+  --muted: oklch(0.28 0.03 50);
+  --muted-foreground: oklch(0.7 0.04 70);
+  --accent: oklch(0.35 0.08 60);
+  --accent-foreground: oklch(0.95 0.03 80);
+  --border: oklch(0.32 0.04 50);
+  --input: oklch(0.32 0.04 50);
+  --ring: oklch(0.78 0.16 60);
+
+  --saffron: oklch(0.75 0.17 55);
+  --gold: oklch(0.85 0.14 85);
+  --cream: oklch(0.3 0.04 60);
+  --sacred: oklch(0.85 0.1 70);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background: var(--gradient-dawn);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+  }
+  .font-devanagari {
+    font-family: var(--font-devanagari);
+    font-weight: 500;
+  }
+  .font-serif-display {
+    font-family: var(--font-serif);
+  }
+}
+
+@layer utilities {
+  .mandala-bg {
+    background-image: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--gold) 12%, transparent) 0%, transparent 60%);
+  }
+  .gradient-divine {
+    background: var(--gradient-divine);
+  }
+  .gradient-sacred {
+    background: var(--gradient-sacred);
+  }
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+  .om-pattern {
+    background-image:
+      radial-gradient(circle at 20% 30%, color-mix(in oklab, var(--saffron) 8%, transparent) 0, transparent 25%),
+      radial-gradient(circle at 80% 70%, color-mix(in oklab, var(--gold) 10%, transparent) 0, transparent 30%);
+  }
+}

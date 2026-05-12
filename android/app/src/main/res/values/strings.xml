@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mantra Moment</string>
+    <string name="title_activity_main">Mantra Moment</string>
+    <string name="package_name">com.mantramoment.app</string>
+    <string name="custom_url_scheme">com.mantramoment.app</string>
+</resources>
