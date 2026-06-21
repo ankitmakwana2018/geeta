@@ -322,6 +322,7 @@ function HomeScreen({
   onOpenCalendar,
   hfApiKey,
   dailyTip,
+  streak,
 }: {
   onTab?: (t: TabId) => void;
   shlok: Shlok;
@@ -337,6 +338,7 @@ function HomeScreen({
   onOpenCalendar: () => void;
   hfApiKey: string;
   dailyTip: string;
+  streak: number;
 }) {
   return (
     <div className="relative h-full flex flex-col overflow-hidden">
@@ -384,7 +386,7 @@ function HomeScreen({
             </button>
             <div className="flex items-center gap-1.5 bg-card/70 backdrop-blur px-2.5 py-1.5 rounded-full border border-border/60">
               <Flame className="w-3.5 h-3.5 text-saffron" />
-              <span className="text-xs font-bold text-sacred">12</span>
+              <span className="text-xs font-bold text-sacred">{streak}</span>
             </div>
           </div>
         </div>
@@ -521,6 +523,7 @@ function DetailScreen({
   audioSource,
   onUploadAudio,
   hfApiKey,
+  isPro,
 }: {
   onBack?: () => void;
   shlok?: Shlok;
@@ -538,6 +541,7 @@ function DetailScreen({
   audioSource: "tts" | "custom";
   onUploadAudio: (e: React.ChangeEvent<HTMLInputElement>) => void;
   hfApiKey: string;
+  isPro: boolean;
 }) {
   const [aiOpen, setAiOpen] = useState(false);
   const [aiSummary, setAiSummary] = useState("");
@@ -550,10 +554,12 @@ function DetailScreen({
     setAiLoading(true);
     setAiError("");
     try {
-      const [summary, tip] = await Promise.all([
-        summarizeShlok(shlok.sanskrit, shlok.english, hfApiKey),
-        generateDailyTip(shlok, hfApiKey),
-      ]);
+      const tipPromise = generateDailyTip(shlok, hfApiKey);
+      const summaryPromise = isPro 
+        ? summarizeShlok(shlok.sanskrit, shlok.english, hfApiKey) 
+        : Promise.resolve("Mantra Pro Feature: Unlock deep philosophical insights and practical applications of this shlok with AI.");
+      
+      const [summary, tip] = await Promise.all([summaryPromise, tipPromise]);
       setAiSummary(summary);
       setAiTip(tip);
     } catch (e: unknown) {
@@ -966,6 +972,9 @@ function SettingsScreen({
   setDndMode,
   festivalNotifs,
   setFestivalNotifs,
+  streak,
+  isPro,
+  setIsPro,
 }: {
   onTab?: (t: TabId) => void;
   lang: string;
@@ -993,8 +1002,11 @@ function SettingsScreen({
   setDndMode: (d: boolean) => void;
   festivalNotifs: boolean;
   setFestivalNotifs: (f: boolean) => void;
+  streak: number;
+  isPro: boolean;
+  setIsPro: (p: boolean) => void;
 }) {
-  const sections = [
+  const sections: any[] = [
     {
       title: "Lock Screen",
       items: [
@@ -1035,7 +1047,13 @@ function SettingsScreen({
             { value: "tts", label: "System Voice" },
             { value: "custom", label: "Custom Uploads" },
           ],
-          onChange: setAudioSource,
+          onChange: (val: string) => {
+            if (val === "custom" && !isPro) {
+              alert("Custom Audio is a Mantra Pro feature. Please upgrade to unlock.");
+              return;
+            }
+            setAudioSource(val as "tts" | "custom");
+          },
         },
         ...(audioSource === "tts"
           ? [
@@ -1106,7 +1124,7 @@ function SettingsScreen({
         <h2 className="font-serif-display text-2xl text-sacred">Settings</h2>
       </div>
 
-      <div className="px-4 mb-4">
+      <div className="px-4 mb-4 space-y-3">
         <div className="rounded-2xl gradient-sacred p-4 flex items-center gap-3 shadow-soft">
           <div className="w-12 h-12 rounded-full gradient-divine flex items-center justify-center text-primary-foreground font-serif-display text-lg shadow-soft">
             A
@@ -1116,12 +1134,37 @@ function SettingsScreen({
             <div className="flex items-center gap-2 mt-0.5">
               <div className="flex items-center gap-1">
                 <Flame className="w-3 h-3 text-saffron" />
-                <span className="text-[10px] text-foreground/70">12 day streak</span>
+                <span className="text-[10px] text-foreground/70">{streak} day streak</span>
               </div>
               <span className="text-[10px] text-muted-foreground">·</span>
               <span className="text-[10px] text-foreground/70">47 favorites</span>
             </div>
           </div>
+        </div>
+
+        <div className={`rounded-2xl p-4 flex items-center justify-between shadow-soft border ${isPro ? "bg-gradient-to-r from-violet-500/10 to-purple-600/10 border-violet-400/20" : "bg-card border-border"}`}>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-violet-500/15 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-violet-400" />
+            </div>
+            <div>
+              <p className="font-semibold text-sm flex items-center gap-1.5">
+                Mantra Pro
+                {isPro && <Check className="w-3.5 h-3.5 text-violet-400" />}
+              </p>
+              <p className="text-[10px] text-muted-foreground">
+                {isPro ? "All premium features unlocked" : "Unlock Custom Audio & AI"}
+              </p>
+            </div>
+          </div>
+          {!isPro && (
+            <button
+              onClick={() => setIsPro(true)}
+              className="bg-violet-500 hover:bg-violet-600 text-white text-[11px] font-semibold px-4 py-2 rounded-full transition-colors"
+            >
+              Upgrade
+            </button>
+          )}
         </div>
       </div>
 
@@ -1132,7 +1175,7 @@ function SettingsScreen({
               {s.title}
             </p>
             <div className="bg-card rounded-2xl border border-border overflow-hidden">
-              {s.items.map((item, i) => {
+              {s.items.map((item: any, i: number) => {
                 const Icon = item.icon;
                 return (
                   <div
@@ -1161,10 +1204,10 @@ function SettingsScreen({
                       <div className="flex items-center gap-1 relative">
                         <span className="text-[10px] text-muted-foreground capitalize truncate max-w-[80px]">
                           {item.options.find(
-                            (o) => (typeof o === "object" ? o.value : o) === item.value,
+                            (o: any) => (typeof o === "object" ? o.value : o) === item.value,
                           )
                             ? typeof item.options[0] === "object"
-                              ? (item.options.find((o) => (o as any).value === item.value) as any)
+                              ? (item.options.find((o: any) => (o as any).value === item.value) as any)
                                   ?.label
                               : item.value
                             : "Default"}
@@ -1175,7 +1218,7 @@ function SettingsScreen({
                           value={item.value}
                           onChange={(e) => item.onChange && item.onChange(e.target.value)}
                         >
-                          {item.options.map((opt) => (
+                          {item.options.map((opt: any) => (
                             <option
                               key={typeof opt === "string" ? opt : opt.value}
                               value={typeof opt === "string" ? opt : opt.value}
@@ -1277,12 +1320,12 @@ function SettingsScreen({
 }
 
 // 7. SHARE CARD
-function ShareCardScreen() {
+function ShareCardScreen({ shlok, lang, onClose }: { shlok: Shlok; lang: string; onClose: () => void }) {
   return (
     <div className="relative h-full flex flex-col bg-foreground/95 text-cream">
       <StatusBar />
       <div className="px-5 pt-3 pb-3 flex items-center justify-between">
-        <button className="w-8 h-8 rounded-full bg-cream/10 flex items-center justify-center">
+        <button onClick={onClose} className="w-8 h-8 rounded-full bg-cream/10 flex items-center justify-center">
           <ArrowLeft className="w-4 h-4" />
         </button>
         <p className="text-[11px] font-semibold">Share Shlok</p>
@@ -1297,23 +1340,19 @@ function ShareCardScreen() {
           <div className="relative h-full flex flex-col p-5 text-sacred">
             <div className="flex items-center gap-1.5">
               <OmSymbol className="w-5 h-5" />
-              <span className="text-[9px] tracking-[0.3em] font-semibold">DIVINE GITA</span>
+              <span className="text-[9px] tracking-[0.3em] font-semibold uppercase">MANTRA MOMENT</span>
             </div>
             <div className="flex-1 flex flex-col justify-center text-center">
-              <p className="font-devanagari text-[15px] leading-relaxed mb-3">
-                कर्मण्येवाधिकारस्ते
-                <br />
-                मा फलेषु कदाचन॥
+              <p className="font-devanagari text-[15px] leading-relaxed mb-3 whitespace-pre-line">
+                {shlok.sanskrit}
               </p>
               <div className="h-px w-12 bg-sacred/40 mx-auto my-2" />
               <p className="text-[10px] italic opacity-80 leading-relaxed">
-                "You have the right to action,
-                <br />
-                never to its fruits."
+                "{lang === 'english' ? shlok.english : (shlok as any)[lang] || shlok.english}"
               </p>
             </div>
-            <p className="text-[8px] tracking-[0.2em] text-center opacity-60">
-              — BHAGAVAD GITA · 2.47
+            <p className="text-[8px] tracking-[0.2em] text-center opacity-60 uppercase">
+              — {shlok.book} · {shlok.ref}
             </p>
           </div>
         </div>
@@ -1330,8 +1369,8 @@ function ShareCardScreen() {
             </div>
           ))}
         </div>
-        <button className="w-full py-3 rounded-full gradient-divine text-primary-foreground text-[11px] font-semibold">
-          Save to Gallery
+        <button onClick={onClose} className="w-full py-3 rounded-full gradient-divine text-primary-foreground text-[11px] font-semibold">
+          Done
         </button>
       </div>
     </div>
@@ -1612,12 +1651,66 @@ function NotificationBanner({
   );
 }
 
+function OnboardingModal({ onComplete }: { onComplete: () => void }) {
+  return (
+    <div className="absolute inset-0 z-[100] flex items-center justify-center p-5 bg-background/80 backdrop-blur-sm">
+      <div className="bg-card border border-border rounded-3xl p-6 shadow-2xl w-full max-w-sm flex flex-col items-center text-center">
+        <div className="w-16 h-16 rounded-2xl gradient-sacred flex items-center justify-center mb-4 shadow-glow">
+          <OmSymbol className="w-8 h-8 text-sacred" />
+        </div>
+        <h2 className="font-serif-display text-2xl text-sacred mb-2">Welcome to<br/>Mantra Moment</h2>
+        <p className="text-[12px] text-muted-foreground mb-6 leading-relaxed">
+          Your daily companion for spiritual wisdom, guided recitations, and profound insights.
+        </p>
+        
+        <div className="space-y-4 w-full mb-8 text-left">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-saffron/10 flex items-center justify-center shrink-0">
+              <BookOpen className="w-5 h-5 text-saffron" />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold">Daily Shlokas</p>
+              <p className="text-[10px] text-muted-foreground">Curated verses from sacred texts</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center shrink-0">
+              <Sparkles className="w-5 h-5 text-violet-400" />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold">AI Insights</p>
+              <p className="text-[10px] text-muted-foreground">Deep philosophical understanding</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0">
+              <Flame className="w-5 h-5 text-amber-500" />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold">Build a Habit</p>
+              <p className="text-[10px] text-muted-foreground">Maintain your daily reading streak</p>
+            </div>
+          </div>
+        </div>
+
+        <button
+          onClick={onComplete}
+          className="w-full py-3.5 rounded-full gradient-divine text-primary-foreground text-sm font-semibold shadow-soft hover:opacity-90 transition-opacity"
+        >
+          Begin Journey
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function InteractiveApp() {
   const [tab, setTab] = useState<TabId>("home");
-  const [screen, setScreen] = useState<"main" | "detail" | "reader">("main");
+  const [screen, setScreen] = useState<"main" | "detail" | "reader" | "share">("main");
   const [showTranslation, setShowTranslation] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [shareShlok, setShareShlok] = useState<Shlok | null>(null);
 
   // Sticky Settings
   const [favorites, setFavorites] = useStickyState<string[]>([], "mantra_favorites");
@@ -1642,12 +1735,39 @@ function InteractiveApp() {
   const [festivalNotifs, setFestivalNotifs] = useStickyState(true, "mantra_festival_notifs");
   const [notifBannerDismissed, setNotifBannerDismissed] = useStickyState("", "mantra_notif_dismissed_date");
   const [dailyTip, setDailyTip] = useStickyState("", "mantra_daily_tip");
+  
+  // New States
+  const [isPro, setIsPro] = useStickyState(false, "mantra_is_pro");
+  const [hasOnboarded, setHasOnboarded] = useStickyState(false, "mantra_has_onboarded");
+  const [streak, setStreak] = useStickyState(0, "mantra_streak");
+  const [lastActiveDate, setLastActiveDate] = useStickyState("", "mantra_last_active");
+
   const customAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const todayFestival = getTodaysFestival();
   const todayKey = new Date().toISOString().split("T")[0];
   const showNotifBanner =
     !dndMode && festivalNotifs && notifBannerDismissed !== todayKey && todayFestival !== null;
+
+  // Streak logic
+  useEffect(() => {
+    if (lastActiveDate !== todayKey) {
+      if (lastActiveDate) {
+        const lastDate = new Date(lastActiveDate);
+        const currentDate = new Date(todayKey);
+        const diffTime = Math.abs(currentDate.getTime() - lastDate.getTime());
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        if (diffDays === 1) {
+          setStreak((prev) => prev + 1);
+        } else if (diffDays > 1) {
+          setStreak(1);
+        }
+      } else {
+        setStreak(1);
+      }
+      setLastActiveDate(todayKey);
+    }
+  }, [lastActiveDate, setLastActiveDate, setStreak, todayKey]);
 
   // Fetch daily tip once per day when API key is set
   useEffect(() => {
@@ -1939,23 +2059,8 @@ function InteractiveApp() {
     }
     if (action === "translate") setShowTranslation(!showTranslation);
     if (action === "share") {
-      try {
-        const targetShlok = screen === "detail" ? contextList[contextIdx] : currentShlok;
-        // @ts-ignore
-        const textToShare = `${targetShlok.sanskrit}\n\n"${targetShlok[lang] || targetShlok.english}"\n\n- ${targetShlok.book}, ${targetShlok.chapter}`;
-        if (navigator.share) {
-          await navigator.share({
-            title: targetShlok.ref,
-            text: textToShare,
-            url: window.location.href,
-          });
-        } else {
-          await navigator.clipboard.writeText(textToShare);
-          alert("Shlok copied to clipboard!");
-        }
-      } catch (err) {
-        console.log("Share failed:", err);
-      }
+      const targetShlok = screen === "detail" ? contextList[contextIdx] : currentShlok;
+      setShareShlok(targetShlok);
     }
   };
 
@@ -1964,6 +2069,16 @@ function InteractiveApp() {
     // @ts-ignore
     english: showTranslation ? currentShlok[lang] : "",
   };
+
+  if (shareShlok) {
+    return (
+      <ShareCardScreen
+        shlok={shareShlok}
+        lang={lang}
+        onClose={() => setShareShlok(null)}
+      />
+    );
+  }
 
   if (screen === "detail") {
     const detailShlok = contextList[contextIdx];
@@ -2008,12 +2123,16 @@ function InteractiveApp() {
           }
         }}
         hfApiKey={hfApiKey}
+        isPro={isPro}
       />
     );
   }
 
   return (
     <>
+      {!hasOnboarded && (
+        <OnboardingModal onComplete={() => setHasOnboarded(true)} />
+      )}
       {showNotifBanner && (
         <div className="absolute inset-0 z-50 pointer-events-none">
           <div className="pointer-events-auto">
@@ -2042,6 +2161,7 @@ function InteractiveApp() {
           onOpenCalendar={() => setTab("calendar")}
           hfApiKey={hfApiKey}
           dailyTip={dailyTip}
+          streak={streak}
         />
       )}
       {tab === "library" && (
@@ -2112,6 +2232,9 @@ function InteractiveApp() {
           setDndMode={setDndMode}
           festivalNotifs={festivalNotifs}
           setFestivalNotifs={setFestivalNotifs}
+          streak={streak}
+          isPro={isPro}
+          setIsPro={setIsPro}
         />
       )}
     </>
